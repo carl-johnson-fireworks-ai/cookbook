@@ -10,7 +10,8 @@ Includes:
 """
 
 import json
-from typing import cast
+from collections.abc import Mapping
+from typing import Any, cast
 
 from fireworks.training import sdk
 
@@ -34,6 +35,7 @@ from training.renderer.base import (
     parse_response_for_stop_token,
     remove_thinking,
 )
+from training.renderer.errors import RendererError
 
 
 def _merge_consecutive_text_parts(
@@ -512,12 +514,30 @@ class Qwen3VLRenderer(Qwen3Renderer):
         """Additional assistant header text injected before content."""
         return ""
 
+    @staticmethod
+    def _image_part_from_openai(part: Mapping[str, Any]) -> ImagePart:
+        """Convert an OpenAI-style ``image_url`` part into an internal ImagePart.
+
+        Dataset rows use the OpenAI chat schema (``{"type": "image_url",
+        "image_url": {"url": ...}}`` or a bare URL string). The vision
+        renderers only understand ``{"type": "image", "image": ...}``; parts
+        with any other type used to be dropped silently, so vision SFT trained
+        on the text alone with no error.
+        """
+        image_url = part.get("image_url")
+        if isinstance(image_url, Mapping):
+            image_url = image_url.get("url")
+        if not isinstance(image_url, str):
+            raise RendererError(f"image_url content part is missing a URL: {part!r}")
+        return ImagePart(type="image", image=image_url)
+
     def _preprocess_message_parts(
         self, message: Message, *, strip_thinking: bool = False
     ) -> list[ImagePart | TextPart]:
         """Convert message content to list form for VL rendering.
 
         Converts ThinkingPart to <think>...</think> text (or strips if strip_thinking=True).
+        Accepts both internal ``image`` parts and OpenAI ``image_url`` parts.
         Wraps images with vision tokens. Tool calls are in message's tool_calls field.
         """
         content = message["content"]
@@ -527,14 +547,22 @@ class Qwen3VLRenderer(Qwen3Renderer):
             # Convert structured content to ImagePart/TextPart list
             base_parts: list[ImagePart | TextPart] = []
             for p in content:
-                if p["type"] == "text":
+                part_type = p["type"]
+                if part_type == "text":
                     base_parts.append(cast(TextPart, p))
-                elif p["type"] == "image":
+                elif part_type == "image":
                     base_parts.append(cast(ImagePart, p))
-                elif p["type"] == "thinking" and not strip_thinking:
-                    # Render thinking as <think>...</think> text
-                    base_parts.append(TextPart(type="text", text=self._format_thinking_text(p["thinking"])))
+                elif part_type == "image_url":
+                    base_parts.append(self._image_part_from_openai(p))
+                elif part_type == "thinking":
+                    if not strip_thinking:
+                        # Render thinking as <think>...</think> text
+                        base_parts.append(TextPart(type="text", text=self._format_thinking_text(p["thinking"])))
                     # else: strip thinking by not appending
+                else:
+                    # An unrecognized part used to be skipped without a trace,
+                    # which silently trained on the remaining text only.
+                    raise RendererError(f"Unsupported content part type: {part_type!r}")
 
         # Wrap images with vision tokens
         chunks: list[ImagePart | TextPart] = []
