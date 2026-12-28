@@ -2,7 +2,7 @@
 
 *Source of truth: [Training API intro](https://docs.fireworks.ai/fine-tuning/training-api/introduction.md) · [current serverless comparison](https://docs.fireworks.ai/fine-tuning/training-api/serverless.md#serverless-vs-dedicated) · [public cookbook](https://github.com/fw-ai-external/cookbook/tree/main) — defer to the live docs/repo for current SDK + recipes, then record the checkout commit used by the run.*
 
-Write or fork a Python training loop; Fireworks runs forward/backward on distributed GPUs. The SDK is **Tinker-compatible**, so Tinker code ports over with minimal changes. For standard supported jobs, prefer managed training.
+Write or fork a Python training loop; Fireworks runs forward/backward on distributed GPUs. The SDK is **Tinker-compatible**, so Tinker code ports over with minimal changes. Run standard SFT, DPO, and ORPO jobs on the Training API; managed training is retired (see below).
 
 Docs: https://docs.fireworks.ai/fine-tuning/training-api/introduction · Cookbook (start here): https://github.com/fw-ai-external/cookbook
 
