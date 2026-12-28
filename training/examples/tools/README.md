@@ -16,7 +16,7 @@ Standalone utility scripts that complement the main cookbook recipes.
 ## Migrating a managed fine-tuning job
 
 Managed supervised fine-tuning (SFT), DPO and ORPO no longer accept new jobs;
-see the [migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed).
+see the [migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training).
 `migrate_managed_job.py` reruns a managed job on the Training API from its job
 name and your local copy of the data. It reads the job's settings, builds the
 matching recipe config (`recipes/sft_loop.py`, `recipes/dpo_loop.py` or

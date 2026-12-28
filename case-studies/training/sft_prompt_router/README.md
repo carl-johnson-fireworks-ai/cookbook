@@ -6,7 +6,7 @@ ships the **same task two ways** so you can compare the workflows side by side:
 
 - [`prompt_router_dedicated.ipynb`](prompt_router_dedicated.ipynb) — **no longer runs**: it
   submits a managed `supervised_fine_tuning_jobs` LoRA job, and Managed SFT no longer accepts jobs
-  ([migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed)). Use the serverless notebook below.
+  ([migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training)). Use the serverless notebook below.
   [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fw-ai-external/cookbook/blob/main/case-studies/training/sft_prompt_router/prompt_router_dedicated.ipynb)
 - [`prompt_router_serverless.ipynb`](prompt_router_serverless.ipynb) — **serverless** path: a
   Tinker-style loop against a shared pooled trainer via the training SDK
@@ -75,6 +75,7 @@ So the choice between paths is about **workflow and cost model**: reach for serv
 fast with nothing to manage, and the dedicated path when you need reserved capacity,
 full-parameter training, or to keep the tuned model served.
 
-> **What we'll do (either notebook).** Run it top to bottom: build data → evaluate the base model
-> → LoRA SFT → evaluate again and compare. Training cells spend real compute, and the defaults
-> are the full benchmark run; lower `N_TRAIN` / `N_EVAL` / `EPOCHS` for a quick smoke run.
+> **What we'll do.** Run `prompt_router_serverless.ipynb` top to bottom: build data → evaluate the
+> base model → LoRA SFT → evaluate again and compare. The dedicated notebook is historical and its
+> managed-SFT training cell now stops with an error. Training cells spend real compute, and the
+> defaults are the full benchmark run; lower `N_TRAIN` / `N_EVAL` / `EPOCHS` for a quick smoke run.

@@ -1,6 +1,6 @@
 # SFT: Teaching a model to read receipts
 
-> **This notebook no longer runs.** It uploads an account dataset and submits a managed SFT job, and Fireworks no longer accepts either. For new runs, use the SFT recipe (`training/examples/sft/train_sft_serverless.py`) on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed).
+> **This notebook no longer runs.** It uploads an account dataset and submits a managed SFT job, and Fireworks no longer accepts either. For new runs, use the SFT recipe (`training/examples/sft/train_sft_serverless.py`) on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training).
 
 In this example we'll take a general vision model and teach it to turn a **photo of a receipt** into clean, structured JSON — every time, in exactly the format we want.
 
@@ -12,4 +12,4 @@ In this example we'll take a general vision model and teach it to turn a **photo
 
 **The technique.** This is plain **supervised fine-tuning (SFT)**: when you can show the model gold input→output pairs, SFT is the most direct way to lock in the behavior you want.
 
-**What we'll do.** Train in `cord_receipt_sft_sdk.ipynb` (pure Fireworks Python SDK) — the same notebook scores the base model against our tuned one (JSON F1) on receipts it has never seen, before vs. after. Heads-up: the "GO LIVE" cells spend real GPU time.
+**What we'll do.** `cord_receipt_sft_sdk.ipynb` is kept as a historical reference: its training cell now stops with an error because managed SFT is retired, while the dataset-build and eval cells still run. The historical run trained with the Fireworks Python SDK and scored the base model against the tuned one (JSON F1) on unseen receipts, before vs. after.

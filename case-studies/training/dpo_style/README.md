@@ -1,6 +1,6 @@
 # DPO: Teaching a model to write the way we like
 
-> **This notebook no longer runs.** It uploads an account dataset and submits a managed DPO job, and Fireworks no longer accepts either. For new runs, use the DPO recipe (`training/examples/dpo/train_dpo_serverless.py`) on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed).
+> **This notebook no longer runs.** It uploads an account dataset and submits a managed DPO job, and Fireworks no longer accepts either. For new runs, use the DPO recipe (`training/examples/dpo/train_dpo_serverless.py`) on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training).
 
 In this example we'll nudge a model toward the *style and quality* of answer we prefer — not by showing it the one perfect reply, but by showing it pairs of answers and which one a human liked better.
 
@@ -10,6 +10,6 @@ In this example we'll nudge a model toward the *style and quality* of answer we 
 
 **The model.** We'll tune `qwen3-8b` (not on serverless inference, so the evals deploy it on demand and tear it down), and use the `glm-5p3-fast` router as an impartial judge when we score results — a *different* model family, so the judge has no self-preference bias toward our tuned model.
 
-**The technique.** This is **DPO (Direct Preference Optimization)**, run as a **managed Fireworks job** through the **Python SDK** (`client.dpo_jobs`): upload the preference dataset, submit, and poll — no `firectl`, no cookbook. DPO learns straight from "this one's better than that one" — no separate reward model — which is perfect when *better/worse* is much easier to label than *correct*.
+**The technique.** This is **DPO (Direct Preference Optimization)**. The historical notebook ran it as a **managed Fireworks job** through the **Python SDK** (`client.dpo_jobs`); managed DPO is retired, and the notebook's training cell now stops with an error. DPO learns straight from "this one's better than that one" — no separate reward model — which is perfect when *better/worse* is much easier to label than *correct*.
 
-**What we'll do.** Run `dpo_helpsteer3_sdk.ipynb`, and measure a **win-rate**: how often our model's answer beats the human-preferred one, before vs. after tuning. The training cells cost GPU.
+**What we'll do.** `dpo_helpsteer3_sdk.ipynb` is kept as a historical reference: its training cell now stops with an error because managed DPO is retired, while the data-prep and win-rate cells still run. The historical run measured a **win-rate**: how often the model's answer beats the human-preferred one, before vs. after tuning.

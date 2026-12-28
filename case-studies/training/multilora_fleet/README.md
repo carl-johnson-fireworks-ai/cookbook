@@ -1,6 +1,6 @@
 # Multi-LoRA: One deployment, many specialists
 
-> **This notebook no longer runs.** It uploads an account dataset and submits a managed SFT job per adapter, and Fireworks no longer accepts either. For new runs, use the SFT recipe (`training/examples/sft/train_sft_serverless.py`) for each adapter on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed).
+> **This notebook no longer runs.** It uploads an account dataset and submits a managed SFT job per adapter, and Fireworks no longer accepts either. For new runs, use the SFT recipe (`training/examples/sft/train_sft_serverless.py`) for each adapter on the Training API; see the [migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training).
 
 In this example we'll train a separate little "adapter" for each customer (here, each language) and then serve *all of them* from a single model deployment — routing each request to the right specialist on the fly.
 
@@ -12,7 +12,7 @@ In this example we'll train a separate little "adapter" for each customer (here,
 
 **The technique.** We fine-tune each adapter with **LoRA SFT** (cheap and fast), then use **multi-LoRA serving**: load every adapter onto one base deployment (with `--enable-addons`) and pick the right one per request. One footprint, many specialists. Keep **min-replica=1** during the eval — an on-demand deployment at 0 replicas returns 404 for inference (it does not cold-start from a request), so eval would score 0% across the board. The teardown cell releases the GPU.
 
-**What we'll do.** Run `multilora_fleet.ipynb` — smoke-test with a couple of locales, then scale to all 51. We compare the shared base vs. each tenant's own adapter across every locale, and finish with a frontier check (adapter vs. Claude Opus 4.8) on a representative subset. The 51 training jobs and the warm deployment cost GPU.
+**What we'll do.** `multilora_fleet.ipynb` is kept as a historical reference: its training cell now stops with an error because managed SFT is retired, while the data-build and eval cells still run. The results below come from the historical run, which trained 51 adapters and kept a warm deployment.
 
 ## Results
 

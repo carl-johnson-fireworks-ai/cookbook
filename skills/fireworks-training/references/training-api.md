@@ -17,7 +17,7 @@ Before selecting a Training API path, confirm that the target account was enable
 Managed SFT, DPO, and ORPO no longer accept new jobs; run all of them on the
 **Training API** (serverless or dedicated). To rerun an old managed job, see
 `training/examples/tools/README.md` and the
-[migration guide](https://docs.fireworks.ai/fine-tuning/training-api/migrate-from-managed).
+[migration guide](https://docs.fireworks.ai/fine-tuning/migrate-from-managed-training).
 
 ## Training API infrastructure
 
