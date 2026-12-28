@@ -516,20 +516,25 @@ class Qwen3VLRenderer(Qwen3Renderer):
 
     @staticmethod
     def _image_part_from_openai(part: Mapping[str, Any]) -> ImagePart:
-        """Convert an OpenAI-style ``image_url`` part into an internal ImagePart.
+        """Normalize an image content part into an internal ImagePart.
 
         Dataset rows use the OpenAI chat schema (``{"type": "image_url",
         "image_url": {"url": ...}}`` or a bare URL string). The vision
         renderers only understand ``{"type": "image", "image": ...}``; parts
         with any other type used to be dropped silently, so vision SFT trained
-        on the text alone with no error.
+        on the text alone with no error. A part typed ``image`` that carries
+        only ``image_url`` is accepted too, matching the client-side
+        ``normalize_messages`` helper.
         """
-        image_url = part.get("image_url")
-        if isinstance(image_url, Mapping):
-            image_url = image_url.get("url")
-        if not isinstance(image_url, str):
-            raise RendererError(f"image_url content part is missing a URL: {part!r}")
-        return ImagePart(type="image", image=image_url)
+        image = part.get("image")
+        if image is None:
+            image_url = part.get("image_url")
+            if isinstance(image_url, Mapping):
+                image_url = image_url.get("url")
+            if not isinstance(image_url, str):
+                raise RendererError(f"image_url content part is missing a URL: {part!r}")
+            image = image_url
+        return ImagePart(type="image", image=image)
 
     def _preprocess_message_parts(
         self, message: Message, *, strip_thinking: bool = False
@@ -550,9 +555,7 @@ class Qwen3VLRenderer(Qwen3Renderer):
                 part_type = p["type"]
                 if part_type == "text":
                     base_parts.append(cast(TextPart, p))
-                elif part_type == "image":
-                    base_parts.append(cast(ImagePart, p))
-                elif part_type == "image_url":
+                elif part_type in ("image", "image_url"):
                     base_parts.append(self._image_part_from_openai(p))
                 elif part_type == "thinking":
                     if not strip_thinking:

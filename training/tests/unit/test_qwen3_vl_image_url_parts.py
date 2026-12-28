@@ -96,6 +96,31 @@ def test_image_url_renders_like_internal_image_part(renderer_cls, openai_part):
 
 
 @pytest.mark.parametrize("renderer_cls", _RENDERERS, ids=_RENDERER_IDS)
+def test_image_typed_part_with_image_url_payload_renders(renderer_cls):
+    uri = _image_data_uri()
+    renderer = renderer_cls(_CharTokenizer(), image_processor=_ImageProcessor())
+    text = {"type": "text", "text": "Read this receipt."}
+    expected = _render(renderer, [{"type": "image", "image": uri}, text])
+    actual = _render(renderer, [{"type": "image", "image_url": {"url": uri}}, text])
+    assert len([c for c in actual.chunks if isinstance(c, sdk.types.ImageChunk)]) == 1
+    assert _expanded_tokens(actual) == _expanded_tokens(expected)
+
+
+@pytest.mark.parametrize("renderer_cls", _RENDERERS, ids=_RENDERER_IDS)
+def test_image_url_in_tool_message_renders(renderer_cls):
+    uri = _image_data_uri()
+    renderer = renderer_cls(_CharTokenizer(), image_processor=_ImageProcessor())
+    messages = [
+        {"role": "user", "content": "Read the receipt."},
+        {"role": "tool", "name": "read_receipt", "tool_call_id": "c1",
+         "content": [{"type": "image_url", "image_url": {"url": uri}}, {"type": "text", "text": "receipt"}]},
+        {"role": "assistant", "content": "ok"},
+    ]
+    model_input, _ = renderer.build_supervised_example(messages)
+    assert len([c for c in model_input.chunks if isinstance(c, sdk.types.ImageChunk)]) == 1
+
+
+@pytest.mark.parametrize("renderer_cls", _RENDERERS, ids=_RENDERER_IDS)
 def test_unknown_content_part_type_raises(renderer_cls):
     renderer = renderer_cls(_CharTokenizer(), image_processor=_ImageProcessor())
     with pytest.raises(RendererError, match="Unsupported content part type"):
